@@ -1,0 +1,31 @@
+{
+  "run": "full",
+  "invocations": 3021,
+  "unique_roots": 2771,
+  "diagnostics": 26769,
+  "tests": 2901,
+  "test_statuses": {
+    "failed": 1,
+    "passed": 2900
+  },
+  "baseline_invocation_statuses": {
+    "failed": 1,
+    "passed": 3020
+  },
+  "excluded_fixtures": 202,
+  "repos": {
+    "pyright": {
+      "invocations": 1587,
+      "baseline_failed_invocations": 0
+    },
+    "basedpyright": {
+      "invocations": 1434,
+      "baseline_failed_invocations": 1
+    }
+  },
+  "virtual_replay_invocations": 32,
+  "virtual_dependency_blobs": 24,
+  "manifest_sha256": "c23f6465d23b8239212d07dd9528eea9686044f98ca55857235d4cbdc69ce69f",
+  "manifest_bytes": 157399985,
+  "compressed_manifest_bytes": 12852740
+}

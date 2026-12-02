@@ -1,0 +1,8 @@
+{
+  "typeCheckingMode": "standard",
+  "reportTypedDictNotRequiredAccess": "error",
+  "reportUnreachable": "error",
+  "reportUninitializedInstanceVariable": "error",
+  "reportUnsafeMultipleInheritance": "error",
+  "reportRedeclaration": "error"
+}

@@ -1,0 +1,485 @@
+{
+  "meta": {
+    "kind": "report-only Pyright-family migration/semantics parity recheck",
+    "date_utc": "2026-12-02",
+    "pyrefly_binary": "{AUDIT_WORKSPACE}/pyrefly",
+    "pyrefly_version": "1.6.0-dev.1",
+    "pyrefly_build": "Pyrefly public source 350102de8dce3082ed06546963fb9abc452df89d",
+    "migration_source_read": [
+      "crates/pyrefly_config/src/migration/pyright.rs",
+      "crates/pyrefly_config/src/migration/error_codes.rs",
+      "crates/pyrefly_config/src/migration/type_checking_mode.rs",
+      "crates/pyrefly_config/src/base.rs"
+    ],
+    "upstream_reference": {
+      "repo": "{BASEDPYRIGHT_SOURCE}",
+      "files": [
+        "packages/pyright-internal/src/tests/typeEvaluatorBased.test.ts",
+        "packages/pyright-internal/src/tests/samples/unreachable1.py",
+        "packages/pyright-internal/src/tests/samples/unreachable2.py",
+        "packages/pyright-internal/src/tests/samples/uninitializedVariableBased1.py",
+        "packages/pyright-internal/src/tests/samples/uninitializedVariableBased2.py",
+        "packages/pyright-internal/src/analyzer/checker.ts",
+        "packages/pyright-internal/src/analyzer/sourceFile.ts"
+      ]
+    },
+    "probe_root": "{ARTIFACTS}/triage-migration/probes",
+    "cross_checks_reused": [
+      "{AUDIT_WORKSPACE}/witness-results.jsonl",
+      "{AUDIT_WORKSPACE}/harness-pyrefly-priority/results.jsonl",
+      "{AUDIT_WORKSPACE}/capture/priority/manifest.jsonl",
+      "{AUDIT_WORKSPACE}/nov24/repro-plan-extra.json",
+      "{AUDIT_WORKSPACE}/nov24/repro-plan-followup.json"
+    ],
+    "defaults": "python-version 3.14, python-platform linux, preset default unless a migrated pyrefly.toml is used",
+    "measured_pyright_evidence": "{AUDIT_WORKSPACE}/current-pyright-ignore-checks.json",
+    "public_draft": "{AUDIT_WORKSPACE}/pyrefly-notes/compatibility/pyright/report-2026-12-02.md (parent-owned; not edited here)"
+  },
+  "findings": [
+    {
+      "id": "A1-rule-mapping-present",
+      "area": "config mapping",
+      "prior_status": "Nov24: several of these were already mapped or partially mapped",
+      "current_status": "CHECKED - mappings present and correct in the current build",
+      "classification": "confirmation (mappings present)",
+      "priority": "none - close out",
+      "claim": "All five rules have dedicated Pyrefly error-kind mappings in migration/pyright.rs::RuleOverrides::to_config, dialect-independently. This pass verifies the current state; it does not establish that these maps are new.",
+      "mapping": {
+        "reportTypedDictNotRequiredAccess": [
+          "not-required-key-access"
+        ],
+        "reportUnreachable": [
+          "unreachable",
+          "unreachable-except-clause",
+          "unreachable-match-case"
+        ],
+        "reportUninitializedInstanceVariable": [
+          "implicitly-defined-attribute",
+          "uninitialized-instance-variable"
+        ],
+        "reportUnsafeMultipleInheritance": [
+          "unsafe-multiple-inheritance"
+        ],
+        "reportRedeclaration": [
+          "redefinition"
+        ]
+      },
+      "source_refs": [
+        "crates/pyrefly_config/src/migration/pyright.rs:663-666,715,726-728,545-556,474-477"
+      ],
+      "repro_dir": "probes/migrate-pyright",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/migrate-pyright && {AUDIT_WORKSPACE}/pyrefly init --dry-run --print-config --non-interactive --migrate-from pyright ."
+      ],
+      "observed_config": "legacy-generator-send-type = true\ninfer-with-first-use = false\n\n[errors]\nuninitialized-instance-variable = \"error\"\nunreachable = \"error\"\nunreachable-match-case = \"error\"\nredefinition = \"error\"\nimplicitly-defined-attribute = \"error\"\nvariance-mismatch = \"warn\"\nunsafe-multiple-inheritance = \"error\"\nunreachable-except-clause = \"error\"\nnot-required-key-access = \"error\""
+    },
+    {
+      "id": "A2-positive-control-typeddict",
+      "area": "config mapping",
+      "prior_status": "Nov24 positive control (typeddict-unchecked-optional-key-config-mapped)",
+      "current_status": "PASSES end to end",
+      "classification": "confirmation (control passes)",
+      "priority": "none - close out",
+      "claim": "reportTypedDictNotRequiredAccess=error migrates to not-required-key-access=error and the diagnostic fires on the original witness.",
+      "repro_dir": "probes/typeddict-notrequired-key",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/typeddict-notrequired-key && {AUDIT_WORKSPACE}/pyrefly init --non-interactive --migrate-from auto . && {AUDIT_WORKSPACE}/pyrefly check --python-version 3.14 --python-platform linux ."
+      ],
+      "observed_output": "ERROR TypedDict key `maybe` may be absent [not-required-key-access]\n  --> repro.py:7:14",
+      "note": "The parent witness run recorded 0 diagnostics for this id because nov24/repros/typeddict-unchecked-optional-key-config-mapped/pyrefly.toml contains only `preset = \"default\"`; the plan's `--error=not-required-key-access` compat flag was not baked into that config. That zero is a harness artifact, not a Pyrefly result."
+    },
+    {
+      "id": "B1-ignore-dialect-not-auto-enabled",
+      "area": "ignore handling",
+      "prior_status": "Nov24 repro 'qualified-pyright-ignore-migration' supplied --enabled-ignores by hand",
+      "current_status": "DOCUMENTED INTENDED BEHAVIOR; open question is automation only",
+      "classification": "adoption/automation UX choice - NOT a checker or migrator defect",
+      "priority": "P2 (UX)",
+      "claim": "Migration does not auto-enable the `pyright` ignore dialect, so on a freshly migrated project `# pyright: ignore` comments stop suppressing. This is documented, intended behavior: website/docs/migrate/pyright/index.mdx:195-209 gives the bridge `enabled-ignores = [\"type\", \"pyright\", \"pyrefly\"]` explicitly and frames it as deliberately temporary, with the migration ending by narrowing back to [\"type\", \"pyrefly\"]. The remaining question is whether `init` should offer to write the bridge alongside the baseline and suppression prompts it already has.",
+      "source_refs": [
+        "crates/pyrefly_config/src/migration/* (no occurrence of enabled_ignores/permissive_ignores)",
+        "crates/pyrefly_config/src/base.rs:464 (Tool::default_enabled)",
+        "crates/pyrefly_config/src/base.rs:199 (only Preset::Basic sets enabled_ignores = Tool::all())"
+      ],
+      "repro_dir": "probes/migrate-pyright, probes/migrate-basedpyright",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/migrate-pyright && {AUDIT_WORKSPACE}/pyrefly init --non-interactive --migrate-from pyright . && {AUDIT_WORKSPACE}/pyrefly check .",
+        "cd {ARTIFACTS}/triage-migration/probes/migrate-basedpyright && {AUDIT_WORKSPACE}/pyrefly init --non-interactive --migrate-from basedpyright . && {AUDIT_WORKSPACE}/pyrefly check ."
+      ],
+      "repro_source": "def f() -> str:\n    return 1  # pyright: ignore[reportReturnType]\n",
+      "observed_output": "both migrated projects: ERROR Returned type `Literal[1]` is not assignable to declared return type `str` [bad-return]  (1 error)",
+      "common_migration_impact": "Without the documented bridge, previously suppressed errors surface on the first check. Mitigated by following the migration guide; the cost is that the user must know to.",
+      "side_note": "Preset \"basic\" does enable all foreign ignore dialects, so an unconfigured LSP user never sees this; only migrated projects do.",
+      "documentation_ref": "website/docs/migrate/pyright/index.mdx:195-209"
+    },
+    {
+      "id": "B2-pyright-ignore-rule-list-not-honored",
+      "area": "ignore handling",
+      "prior_status": "Nov24: 'mismatched tags broadly suppress when dialect enabled' - flagged, unresolved",
+      "current_status": "OPEN - confirmed against a fresh run of current Pyright",
+      "classification": "bug candidate (fidelity)",
+      "priority": "P2",
+      "claim": "With the pyright dialect enabled, Pyrefly ignores the bracketed rule list on `# pyright: ignore[...]` entirely: a mismatched real pyright rule, a nonexistent rule, and a Pyrefly error-kind name all suppress every diagnostic on the line. Upstream matches the rule text exactly (sourceFile.ts: rulesList.find(rule => rule.text === diagRule)), does not suppress on a mismatch, and additionally raises reportUnnecessaryTypeIgnoreComment for the unused rule.",
+      "source_refs": [
+        "basedpyright packages/pyright-internal/src/analyzer/sourceFile.ts:1237-1275 (suppression match)",
+        "basedpyright packages/pyright-internal/src/analyzer/sourceFile.ts:1371-1397 (unnecessaryPyrightIgnoreRule)"
+      ],
+      "repro_dir": "probes/pyright-ignore-fidelity",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/pyright-ignore-fidelity && {AUDIT_WORKSPACE}/pyrefly check --preset default --enabled-ignores=type,pyrefly --python-version 3.14 repro.py",
+        "cd {ARTIFACTS}/triage-migration/probes/pyright-ignore-fidelity && {AUDIT_WORKSPACE}/pyrefly check --preset default --enabled-ignores=type,pyrefly,pyright --python-version 3.14 repro.py",
+        "cd {ARTIFACTS}/triage-migration/probes/pyright-ignore-fidelity && {AUDIT_WORKSPACE}/pyrefly check --preset default --permissive-ignores --python-version 3.14 repro.py"
+      ],
+      "matrix": [
+        {
+          "comment": "# pyright: ignore[reportReturnType]",
+          "upstream": "suppress",
+          "pyrefly": "suppress",
+          "parity": true
+        },
+        {
+          "comment": "# pyright: ignore[reportAssignmentType]",
+          "upstream": "NOT suppressed + unnecessary-rule diag (MEASURED, current Pyright)",
+          "pyrefly": "suppress",
+          "parity": false
+        },
+        {
+          "comment": "# pyright: ignore[reportNotARealRule]",
+          "upstream": "not suppressed (from implementation) + unnecessary-rule diag",
+          "pyrefly": "suppress",
+          "parity": false
+        },
+        {
+          "comment": "# pyright: ignore",
+          "upstream": "suppress",
+          "pyrefly": "suppress",
+          "parity": true
+        },
+        {
+          "comment": "# pyright: ignore[bad-return] (Pyrefly kind name)",
+          "upstream": "not suppressed (from implementation)",
+          "pyrefly": "suppress",
+          "parity": false
+        }
+      ],
+      "observed_output": "dialect off: 6 errors. dialect on (either flag): 1 error (5 suppressed) - only the uncommented control survives.",
+      "knob_asymmetry": "`# type: ignore[...]` has --type-ignore-unknown-tag-behavior {no-effect|downgrade-to-warning|suppress}, default no-effect, and a tag that happens to name a Pyrefly kind still does not suppress. `# pyright: ignore[...]` has no equivalent knob and always suppresses. Verified at probes/type-ignore-tags.",
+      "common_migration_impact": "Over-suppression (false negatives) proportional to how disciplined the source repo was about qualified ignores. Silent, so it hides real regressions during adoption.",
+      "measured_upstream": {
+        "source": "{AUDIT_WORKSPACE}/current-pyright-ignore-checks.json",
+        "id": "qualified-pyright-ignore-migration",
+        "method": "current Pyright TestUtils via TS require hook, upstream experimentalDecorators settings, exact original minimised witness",
+        "diagnostics": [
+          {
+            "rule": "reportReturnType",
+            "message": "Type \"Literal[1]\" is not assignable to return type \"str\"",
+            "range": "line 1 chars 11-12 (0-based)",
+            "meaning": "the wrong-rule ignore did NOT suppress"
+          },
+          {
+            "rule": "reportUnnecessaryTypeIgnoreComment",
+            "message": "Unnecessary \"# pyright: ignore\" rule: \"reportAssignmentType\"",
+            "range": "line 1 chars 32-52"
+          }
+        ],
+        "pyrefly_same_file": "1 error with the dialect off; 0 errors (1 suppressed) with it on"
+      }
+    },
+    {
+      "id": "B3-multiline-ignore-attachment",
+      "area": "ignore handling",
+      "prior_status": "Nov24 repro 'multiline-type-ignore-placement'; an earlier revision of THIS report wrongly recorded the witness as at-parity",
+      "current_status": "CORRECTED - concrete mismatch against current Pyright",
+      "classification": "bug candidate",
+      "priority": "P2",
+      "claim": "On the exact original witness, current Pyright returns zero errors and zero warnings while Pyrefly returns two bad-assignment errors. Pyright honors a `# type: ignore` on the closing line of a multi-line statement; Pyrefly does not. Pyrefly under-suppresses, so a migrating project sees these as new errors.",
+      "source_refs": [
+        "basedpyright packages/pyright-internal/src/analyzer/sourceFile.ts:1221-1241 (for line = d.range.start.line; line <= d.range.end.line)"
+      ],
+      "repro_dir": "probes/multiline-type-ignore, probes/multiline-type-ignore-open, probes/multiline-type-ignore-inner, probes/multiline-range",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/multiline-type-ignore && {AUDIT_WORKSPACE}/pyrefly check --preset default --python-version 3.14 repro.py",
+        "cd {ARTIFACTS}/triage-migration/probes/multiline-type-ignore-open && {AUDIT_WORKSPACE}/pyrefly check --preset default --python-version 3.14 repro.py",
+        "cd {ARTIFACTS}/triage-migration/probes/multiline-type-ignore-inner && {AUDIT_WORKSPACE}/pyrefly check --preset default --python-version 3.14 repro.py"
+      ],
+      "observed_output": "pyrefly: ignore on closing line -> 2 errors (repro.py:2:5, repro.py:2:8); ignore on opening line -> 2 errors; ignore on the entry's own line -> 0 errors (2 suppressed)",
+      "cross_check": "matches witness-results.jsonl id=multiline-type-ignore-placement (two bad-assignment diags, line 2, cols 5-6 / 8-9)",
+      "measured_upstream": {
+        "source": "{AUDIT_WORKSPACE}/current-pyright-ignore-checks.json",
+        "id": "multiline-type-ignore-placement",
+        "method": "current Pyright TestUtils via TS require hook, upstream experimentalDecorators settings, exact original minimised witness",
+        "result": "errors: [], warnings: []"
+      },
+      "hypothesis_not_established": "Pyright scans every line from range.start.line to range.end.line (sourceFile.ts:1221-1241) and its assignment diagnostic plausibly spans the whole dict literal, so the line-3 comment falls inside the range; Pyrefly anchors bad-assignment on the offending key/value sub-expression and matches the start line only. Confirming this needs Pyright's diagnostic range for the suppressed case, which a zero-diagnostic run does not expose. Treat the mechanism as unverified and the observed mismatch as the finding.",
+      "common_migration_impact": "New errors on migration wherever a multi-line statement carries a trailing ignore."
+    },
+    {
+      "id": "C1-unreachable-three-classes",
+      "area": "semantics: reportUnreachable",
+      "prior_status": "Nov24 BasedPyright audit: 'config-inactive branches' unresolved",
+      "current_status": "RESOLVED as three distinct sub-cases, two of them new",
+      "classification": "C1a decision + mapping gap; C1b/C1c bug candidates",
+      "priority": "P2",
+      "claim": "On the upstream sample unreachable1.py with unreachable=error, Pyrefly reproduces 3 of the 7 lines basedpyright reports.",
+      "repro_dir": "probes/unreachable1-upstream, probes/unreachable-config-inactive, probes/unreachable-narrowing",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/unreachable1-upstream && {AUDIT_WORKSPACE}/pyrefly check --preset default --error=unreachable --min-severity hint --python-version 3.14 --python-platform linux --output-format=json unreachable1.py",
+        "cd {ARTIFACTS}/triage-migration/probes/unreachable-narrowing && {AUDIT_WORKSPACE}/pyrefly check --preset default --error=unreachable,unreachable-match-case,unreachable-except-clause --min-severity hint --python-version 3.14 --output-format=json u.py"
+      ],
+      "line_table": [
+        {
+          "line": 79,
+          "construct": "statement after a call to a NoReturn-ish method",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "unreachable error",
+          "parity": true
+        },
+        {
+          "line": 90,
+          "construct": "statement after a call to a NoReturn function",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "unreachable error",
+          "parity": true
+        },
+        {
+          "line": 103,
+          "construct": "body of `if os.name == \"nt\":` under pythonPlatform=Linux",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "inactive-code HINT",
+          "parity": false,
+          "subcase": "C1a"
+        },
+        {
+          "line": 107,
+          "construct": "body of `if sys.version_info >= (4, 0):` under pythonVersion=3.14",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "inactive-code HINT",
+          "parity": false,
+          "subcase": "C1a"
+        },
+        {
+          "line": 111,
+          "construct": "statement after `return`",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "unreachable error",
+          "parity": true
+        },
+        {
+          "line": 119,
+          "construct": "`else:` after an exhaustive isinstance(obj, str) on obj: str",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "nothing at any severity",
+          "parity": false,
+          "subcase": "C1b"
+        },
+        {
+          "line": 127,
+          "construct": "fall-through after an exhaustive isinstance return",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "nothing at any severity",
+          "parity": false,
+          "subcase": "C1c"
+        },
+        {
+          "line": 136,
+          "construct": "`case _:` after exhaustive int/str cases",
+          "basedpyright": "reportUnreachable error",
+          "pyrefly": "nothing at any severity",
+          "parity": false,
+          "subcase": "C1c"
+        }
+      ],
+      "subcases": {
+        "C1a": {
+          "title": "config-inactive branches use a separate kind",
+          "analysis": "Pyrefly models platform/version-gated code as `inactive-code` at hint severity, a deliberate separation (IDE dimming, no error for legitimate cross-platform code). reportUnreachable maps only to unreachable / unreachable-except-clause / unreachable-match-case, so a basedpyright user who set reportUnreachable=error loses these after migration.",
+          "classification": "design decision in the checker, mapping gap in the migrator",
+          "caveat": "Do NOT map inactive-code into report_unreachable wholesale: basedpyright deliberately exempts TYPE_CHECKING blocks (unreachable2.py expects zero diagnostics), while Pyrefly emits inactive-code hints for TYPE_CHECKING branches too. A wholesale map would over-report exactly where upstream chose silence.",
+          "pyrefly_type_checking_behavior": "verified: `if not TYPE_CHECKING:` body and the `else:` of `if TYPE_CHECKING:` each get an inactive-code hint and no error - at parity with basedpyright at error severity"
+        },
+        "C1b": {
+          "title": "narrowing-dead branches produce nothing",
+          "analysis": "A branch made dead by type narrowing (declared `obj: str`, `else:` of `isinstance(obj, str)`) yields no diagnostic and no hint. This is not config pruning, so `inactive-code` does not cover it either.",
+          "classification": "bug candidate / coverage gap"
+        },
+        "C1c": {
+          "title": "exhaustive-wildcard and exhausted-fall-through produce nothing",
+          "analysis": "`case _:` that is dead because earlier cases are exhaustive is not reported, even though the `unreachable-match-case` kind exists and does fire for a pattern that can never match the subject type (`case str():` on `value: int` -> 'Case pattern can never match subject of type `int`'). The two conditions are different: Pyrefly checks pattern-vs-subject-type, upstream checks residual-narrowed-subject.",
+          "classification": "bug candidate",
+          "supporting_probe": "probes/unreachable-narrowing/u.py: line 22 (impossible pattern) -> unreachable-match-case error; line 17 (dead wildcard) -> nothing; line 29 (duplicate except) -> unreachable-except-clause error"
+        }
+      },
+      "cross_check": "harness-pyrefly-priority/results.jsonl, invocation basedpyright:434e363ee194c2eabd565547 (unreachable1.py, reportUnreachable=error): unreachable at 79, 90, 111 only - independently matches this probe"
+    },
+    {
+      "id": "C2-uninitialized-instance-variable",
+      "area": "semantics: reportUninitializedInstanceVariable",
+      "prior_status": "Nov24 BasedPyright audit: 'direct helper-call one-depth' unresolved",
+      "current_status": "RESOLVED; diverges in BOTH directions on the two upstream samples",
+      "classification": "bug candidate (two witnesses)",
+      "priority": "P1 for the false positive, P2 for the false negative",
+      "claim": "Pyrefly does no reachability analysis from __init__ at all: it accepts any assignment lexically inside __init__ (including inside a nested function that is never called) and rejects every assignment that lives in another method, whatever the call depth. BasedPyright instead follows direct calls made by __init__ to one depth and does not credit nested functions.",
+      "repro_dir": "probes/uninit-helper-one-depth, probes/uninit-variants, probes/uninit-nested",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/uninit-helper-one-depth && {AUDIT_WORKSPACE}/pyrefly init --non-interactive --migrate-from auto . && {AUDIT_WORKSPACE}/pyrefly check --python-version 3.14 .",
+        "cd {ARTIFACTS}/triage-migration/probes/uninit-variants && {AUDIT_WORKSPACE}/pyrefly check --error=uninitialized-instance-variable --python-version 3.14 .",
+        "cd {ARTIFACTS}/triage-migration/probes/uninit-nested && {AUDIT_WORKSPACE}/pyrefly check --error=uninitialized-instance-variable --python-version 3.14 ."
+      ],
+      "witnesses": [
+        {
+          "sample": "uninitializedVariableBased2.py (upstream: must NOT be reported)",
+          "code": "class C:\n    x: int\n    def __init__(self) -> None:\n        self.reset()\n    def reset(self) -> None:\n        self.x = 3\n",
+          "basedpyright": "no diagnostic (test asserts errors: [])",
+          "pyrefly": "ERROR Instance attribute `x` is declared but never initialized [uninitialized-instance-variable] --> line 2",
+          "direction": "FALSE POSITIVE vs basedpyright"
+        },
+        {
+          "sample": "uninitializedVariableBased1.py (upstream: MUST be reported)",
+          "code": "class C:\n    x: int\n    def __init__(self) -> None:\n        self.a_method_called_by_init()\n        def foo() -> None:\n            self.x = 3\n    def a_method_not_called_by_init(self) -> None:\n        self.x = 3\n    def a_method_called_by_init(self) -> None:\n        self.x += 3\n",
+          "basedpyright": "reportUninitializedInstanceVariable error on the `x: int` declaration",
+          "pyrefly": "no diagnostic",
+          "direction": "FALSE NEGATIVE vs basedpyright",
+          "mechanism": "the `self.x = 3` inside the nested `def foo()` declared in __init__ is credited as initialization even though foo is never called - this sample exists upstream precisely to defeat that shortcut"
+        }
+      ],
+      "variant_matrix": [
+        {
+          "case": "self.x = 3 directly in __init__",
+          "pyrefly": "no error",
+          "basedpyright": "no error",
+          "parity": true
+        },
+        {
+          "case": "self.x += 3 in __init__",
+          "pyrefly": "error",
+          "basedpyright": "error (read before init)",
+          "parity": true
+        },
+        {
+          "case": "__init__ calls self.reset(); reset assigns",
+          "pyrefly": "error",
+          "basedpyright": "no error",
+          "parity": false
+        },
+        {
+          "case": "__init__ calls self.outer(); outer calls self.inner(); inner assigns",
+          "pyrefly": "error",
+          "basedpyright": "error (beyond one depth)",
+          "parity": true
+        },
+        {
+          "case": "assignment only in a never-called method",
+          "pyrefly": "error",
+          "basedpyright": "error",
+          "parity": true
+        },
+        {
+          "case": "assignment inside a nested def in __init__, never called",
+          "pyrefly": "no error",
+          "basedpyright": "error",
+          "parity": false
+        },
+        {
+          "case": "__init__ calls self.bump(); bump does self.x += 3",
+          "pyrefly": "error",
+          "basedpyright": "error",
+          "parity": true
+        }
+      ],
+      "cross_check": "harness-pyrefly-priority/results.jsonl: basedpyright:4e32b37513b9e2b3fcb1b2fa (uninitializedVariableBased2) -> uninitialized-instance-variable at line 2; basedpyright:b985cf09c5c322d6d8149133 (uninitializedVariableBased1) -> no diagnostics. Independent confirmation of both directions.",
+      "common_migration_impact": "The lazy-init-in-a-reset/setup-helper pattern is extremely common. Any basedpyright repo migrating with this rule on gets a false positive per such class, and the nested-closure escape hatch means the rule can be silently defeated."
+    },
+    {
+      "id": "C3-unsafe-multiple-inheritance-new",
+      "area": "semantics: reportUnsafeMultipleInheritance",
+      "prior_status": "Nov24 BasedPyright audit: '__new__ only' unresolved",
+      "current_status": "RESOLVED: Pyrefly considers __init__ only",
+      "classification": "bug candidate",
+      "priority": "P2",
+      "claim": "Pyrefly's unsafe-multiple-inheritance fires only when two base classes define __init__. Bases that define only __new__, and mixed __new__/__init__ pairs, are not reported. BasedPyright iterates [getBoundInitMethod, getBoundNewMethod] per base, so all three shapes are reported. The hazard is identical: a base's __new__ is just as likely to go uncalled under multiple inheritance.",
+      "source_refs": [
+        "basedpyright packages/pyright-internal/src/analyzer/checker.ts:5938-5963 (for (const constructorGetter of [getBoundInitMethod, getBoundNewMethod]))",
+        "basedpyright packages/pyright-internal/src/analyzer/checker.ts:6029-6036 (diagnostic emission)"
+      ],
+      "repro_dir": "probes/unsafe-mi-bodies",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/unsafe-mi-bodies && {AUDIT_WORKSPACE}/pyrefly check --error=unsafe-multiple-inheritance --python-version 3.14 ."
+      ],
+      "results": [
+        {
+          "class": "BothInit(InitOnlyA, InitOnlyB)",
+          "pyrefly": "error",
+          "basedpyright": "error",
+          "parity": true
+        },
+        {
+          "class": "BothNew(NewOnlyA, NewOnlyB)",
+          "pyrefly": "no error",
+          "basedpyright": "error",
+          "parity": false
+        },
+        {
+          "class": "MixedNewInit(NewOnlyA, InitOnlyB)",
+          "pyrefly": "no error",
+          "basedpyright": "error",
+          "parity": false
+        },
+        {
+          "class": "BothNoCtor(NoCtorA, NoCtorB)",
+          "pyrefly": "no error",
+          "basedpyright": "no error",
+          "parity": true
+        }
+      ],
+      "observed_output": "only: ERROR Multiple inheritance is not allowed because the following base classes have `__init__` methods that may not get called: `InitOnlyB` [unsafe-multiple-inheritance] --> repro.py:9:7",
+      "note": "The diagnostic text itself says `__init__` methods, so the narrow scope looks deliberate in wording but the rule it is migrated from is not scoped that way. If __new__ coverage is added, the message needs rewording too.",
+      "common_migration_impact": "Lower volume than C2 - __new__-defining bases are rarer - but it is a clean false negative on a soundness-motivated rule, and mixin hierarchies using __new__ are exactly the ones this rule exists for."
+    },
+    {
+      "id": "C4-redeclaration-same-type",
+      "area": "semantics: reportRedeclaration",
+      "prior_status": "Nov24 BasedPyright audit: 'same-type repeats' unresolved",
+      "current_status": "RESOLVED: Pyrefly reports only type-differing re-annotation",
+      "classification": "decision with a parity gap",
+      "priority": "P3",
+      "claim": "Pyrefly's redefinition fires only when a name is re-annotated with a different type. Upstream reports the obscured declaration regardless of type equality for annotated variables, and for functions whenever the duplicates sit in the same statement list (the same-signature exemption applies only across different statement lists).",
+      "source_refs": [
+        "basedpyright packages/pyright-internal/src/analyzer/checker.ts:3690-3694 (function: duplicateIsOk needs !isInSameStatementList && isTypeSame)",
+        "basedpyright packages/pyright-internal/src/analyzer/checker.ts:3731-3751 (annotated variable: no type-equality exemption)"
+      ],
+      "repro_dir": "probes/redeclaration-same-type",
+      "commands": [
+        "cd {ARTIFACTS}/triage-migration/probes/redeclaration-same-type && {AUDIT_WORKSPACE}/pyrefly init --non-interactive --migrate-from auto . && {AUDIT_WORKSPACE}/pyrefly check --python-version 3.14 ."
+      ],
+      "results": [
+        {
+          "case": "a: int = 1 then a: int = 2",
+          "pyrefly": "no error",
+          "upstream": "obscuredVariableDeclaration",
+          "parity": false
+        },
+        {
+          "case": "def same_sig() -> int twice at module level",
+          "pyrefly": "no error",
+          "upstream": "obscuredFunctionDeclaration (same statement list)",
+          "parity": false
+        },
+        {
+          "case": "class attr f: str declared twice",
+          "pyrefly": "no error",
+          "upstream": "obscuredVariableDeclaration",
+          "parity": false
+        },
+        {
+          "case": "b: int = 1 then b: str = \"x\"",
+          "pyrefly": "error (redefinition)",
+          "upstream": "obscuredVariableDeclaration",
+          "parity": true
+        }
+      ],
+      "observed_output": "ERROR `b` cannot be annotated with `str`, it is already defined with type `int` [redefinition] --> repro.py:14:1   (only diagnostic)",
+      "analysis": "Reads as deliberate leniency rather than an oversight: Pyrefly's message is about a type conflict, not about an obscured declaration. The upstream rule is a hygiene rule, Pyrefly's is a soundness rule. Worth stating explicitly rather than closing silently, because the migration maps them 1:1 and a user who set reportRedeclaration=error will see a large drop in coverage.",
+      "common_migration_impact": "Low severity, pure false negative, no new noise. Mostly a documentation/expectation issue."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "pyrefly_version": "1.6.0-dev.1",
+  "pyrefly_sha256": "ad2fdf2f2f5fca7f47f122bc2ece6514ab221d669f089f75eb866484eb696f4f",
+  "pyright_revision": "b9eda95a831ce0bb6a99d63ad2bebe1cfa6d2163",
+  "basedpyright_revision": "5684da2cb9ac28a52d37d6d34bd4c3f311475c98",
+  "platform": "Linux",
+  "build": "optimized Rust build",
+  "pyrefly_revision": "350102de8dce3082ed06546963fb9abc452df89d",
+  "source_provenance": "All 8589 Rust/stub files under pyrefly/ and crates/ matched the public revision."
+}
