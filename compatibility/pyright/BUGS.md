@@ -9,12 +9,15 @@ are not claims about a later release. Existing issue status has not been checked
 
 | Bug | Required outcome | Status |
 |---|---|---|
-| [Lambda parameter kinds](corpus/repros/lambda-keyword-only-after-varargs/repro.py) | Preserve positional-only and keyword-only kinds and parameter order; accept valid keyword-only calls and reject invalid calls/assignments. | In progress |
-| [Namedtuple duplicate-field renaming](corpus/repros/namedtuple-rename/repro.py) | With `rename=True`, synthesize the duplicate's `_N` field consistently in construction and `_replace`; keep duplicate rejection without renaming. | In progress |
+| [Lambda parameter kinds](corpus/repros/lambda-keyword-only-after-varargs/repro.py) | Preserve positional-only and keyword-only kinds and parameter order; accept valid keyword-only calls and reject invalid calls/assignments. | Implemented; CI pending |
+| [Namedtuple duplicate-field renaming](corpus/repros/namedtuple-rename/repro.py) | With `rename=True`, synthesize the duplicate's `_N` field consistently in construction and `_replace`; keep duplicate rejection without renaming. | Implemented; CI pending |
 
-These are two separable, localized fixes. Each gets a passing regression-test
-commit before its implementation commit. Fix links will be added when ready for
-review; no checker fix has been published yet.
+Both changes are implemented and independently reviewed, with a passing regression-test
+commit before each implementation commit. The combined fixes pass 567 related
+callable/contextual/namedtuple tests and 728 type/configuration tests. Before/after
+checks on 27 historical witnesses show only the intended changes in these two families.
+CI is still running; neither change is merged. Public fixing-commit links can be added
+when the changes reach upstream.
 
 ## Bugs to fix next
 
