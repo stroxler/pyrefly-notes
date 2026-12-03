@@ -34,7 +34,7 @@ Public fixing-commit links can be added when the changes reach upstream.
 | Multiline ignores | Honor comments on any line inside the diagnostic's own range. Do not widen diagnostics to force parity. | Local verification and review complete; final CI running |
 
 Each behavior change has a passing test slice before its fix. The combined
-stack passes 12,494 optimized tests, and the 27 historical witnesses replay with
+stack passes 12,495 optimized tests, and the 27 historical witnesses replay with
 exactly four intended changes. Final CI is still running; this is not a claim
 that all fixes are merged or that the whole upstream suite is compatible.
 Fixing-commit links will be recorded when the changes reach upstream. The
