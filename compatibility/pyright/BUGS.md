@@ -16,27 +16,41 @@ Both changes are implemented and independently reviewed, with a passing regressi
 commit before each implementation commit. The combined fixes pass 567 related
 callable/contextual/namedtuple tests and 728 type/configuration tests. Before/after
 checks on 27 historical witnesses show only the intended changes in these two families.
-Both fixes are published for review. CI completed with no failed checks and
-non-blocking warnings; neither change is merged. The lambda diagnostic differential
+At the initial-batch update, both fixes were published for review and CI had
+completed with no failed checks and non-blocking warnings; neither was merged.
+The lambda diagnostic differential
 contains seven signature-display replacements and eight removed unknown-type
 errors, with no newly diagnosed errors after discounting the message replacements.
 Public fixing-commit links can be added when the changes reach upstream.
 
-## Bugs to fix next
+## Localized pass — 2026-12-03
 
-Start with these rather than opening an issue for every test difference:
+| Candidate | Outcome | State |
+|---|---|---|
+| `@no_type_check` annotations | Ignore signature annotations, including generic bounds/defaults, while still checking evaluated argument defaults. | Implemented and independently reviewed; published for review |
+| Gradual-callable unpacking | Validate iterable/mapping shape and string keyword names without expanding argument-lint policy for `Any` calls. | Local verification and review complete; final CI running |
+| `__iter__ = None` | Honor real class/metaclass slots, not instance-only attributes; preserve ordinary sequence fallback. | Local verification and review complete; final CI running |
+| Bounded explicit `super` | Preserve the second argument's class, `Self`, or TypeVar identity in member/factory binding. | Local verification and review complete; final CI running |
+| Multiline ignores | Honor comments on any line inside the diagnostic's own range. Do not widen diagnostics to force parity. | Local verification and review complete; final CI running |
 
-- **`@no_type_check` annotations:** exempt the signature as well as the body.
-- **Implicit quoted recursive aliases:** recognize `int | Sequence["Nested"]`;
-  retain an unambiguously invalid non-member control.
-- **Gradual-callable `**kwargs`:** validate string keyword names even when the
-  callable's parameter list is gradual.
-- **`__iter__ = None`:** do not fall back to `__getitem__` when iteration is
-  explicitly disabled.
-- **Multiline `# type: ignore`:** resolve the measured closing-line suppression
-  mismatch, rather than classifying it as harmless diagnostic placement.
-- **Bounded two-argument `super`:** accept `cls: type[T]` when the bound satisfies
-  the class relationship; reject unrelated bounds.
+Each behavior change has a passing test slice before its fix. The combined
+stack passes 12,494 optimized tests, and the 27 historical witnesses replay with
+exactly four intended changes. Final CI is still running; this is not a claim
+that all fixes are merged or that the whole upstream suite is compatible.
+Fixing-commit links will be recorded when the changes reach upstream. The
+migration skill/checklist and real-project pilots remain deferred.
+
+### Migration remedies for retained gaps
+
+- **Implicit quoted recursive aliases:** the recognition gap remains. Adding
+  canonical `TypeAlias` to an intentional alias preserves the RHS and is the
+  verified mechanical remedy; do not automatically replace it with a `type`
+  statement, which changes its runtime representation.
+- **Closing-line ignores below a dict display:** Pyrefly and mypy report narrow
+  per-entry diagnostics; Pyright and ty can report a whole-display diagnostic.
+  A closing-brace comment may therefore be outside Pyrefly's error ranges. This
+  is a granularity boundary, separate from the repaired own-range attachment bug.
+  Port the intended suppression only after reviewing the individual errors.
 
 ## Larger or deferred bugs
 
