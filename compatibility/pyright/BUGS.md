@@ -52,11 +52,17 @@ migration skill/checklist and real-project pilots remain deferred.
   is a granularity boundary, separate from the repaired own-range attachment bug.
   Port the intended suppression only after reviewing the individual errors.
 
+## Constructor initialization follow-up — 2026-12-03
+
+Implemented and independently reviewed in five focused test/plumbing/fix slices.
+Ordinary class-local synchronous helpers are followed through top-level receiver calls,
+with a visited set rather than a depth limit. Nested function definitions do not
+count as initialization; eager class bodies and the existing `Final` policy are
+preserved. Direct constructor writes and deletions retain their control-flow checks.
+The stack passes 12,406 optimized tests. Review CI is pending; no merge is claimed.
+
 ## Larger or deferred bugs
 
-- **Constructor helper initialization:** avoid the false positive on a direct
-  one-depth `self.reset()` call, and do not credit a never-called nested function.
-  This is the highest-impact deferred migration candidate, not a tiny mapping fix.
 - **Literal context in `dict.update` comprehensions.**
 - **Reordered specialization of the current generic class's constructor.**
 - **Quoted `TypeForm` call arguments.**
