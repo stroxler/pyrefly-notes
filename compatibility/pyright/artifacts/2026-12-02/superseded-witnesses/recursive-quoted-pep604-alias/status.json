@@ -1,0 +1,4 @@
+{
+  "superseded_by": "recursive-quoted-alias-float-control",
+  "reason": "Use the clean postponed-annotation witness / unambiguously invalid float control; this file is retained only as historical source."
+}

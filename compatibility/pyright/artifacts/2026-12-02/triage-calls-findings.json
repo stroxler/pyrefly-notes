@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "scope": "Pyright/basedpyright-origin candidate families assigned to the calls/descriptors/iteration child; mypy-origin candidates out of scope",
+    "generated": "2026-12-02",
+    "pyrefly": {
+      "version": "1.6.0-dev.1",
+      "binary": "{AUDIT_WORKSPACE}/pyrefly"
+    },
+    "pyright_pin": {
+      "path": "{PYRIGHT_SOURCE}",
+      "commit": "b9eda95a831ce0bb6a99d63ad2bebe1cfa6d2163",
+      "executed": false,
+      "note": "read only, to identify witnesses; no upstream sample corpus was executed"
+    },
+    "static_command_template": "pyrefly check --preset <default|legacy> --skip-interpreter-query --python-version <3.13|3.14> --threads 1 --output-format json <file>",
+    "reference_consensus": {
+      "reused_not_rerun": true,
+      "dated": "2026-11-24",
+      "mypy": "2.4.1",
+      "pyright": "1.1.414",
+      "ty": "0.0.107",
+      "source": "consolidated catalog artifact 1149147580996191 (full, 13 Pyright families); {AUDIT_WORKSPACE}/nov24/catalog.md is a narrower 7-family copy",
+      "raw_outputs_recovered": false
+    },
+    "evidence": {
+      "witness_sources": "{ARTIFACTS}/triage-calls/witnesses/<id>/repro.py",
+      "witness_raw": "{ARTIFACTS}/triage-calls/witnesses/<id>/pyrefly-{default,legacy}.json",
+      "witness_summary": "{ARTIFACTS}/triage-calls/evidence-witnesses.txt",
+      "controls": "{ARTIFACTS}/triage-calls/controls/*.py",
+      "control_summary": "{ARTIFACTS}/triage-calls/evidence-controls.txt",
+      "recovered_plans": "{ARTIFACTS}/triage-calls/recovered/repro-plan-*.json",
+      "parent_baseline_crosscheck": "{AUDIT_WORKSPACE}/witness-results.jsonl"
+    },
+    "config_sensitivity": {
+      "presets_tested": [
+        "default",
+        "legacy"
+      ],
+      "python_versions_tested": [
+        "3.13",
+        "3.14"
+      ],
+      "result": "identical diagnostics across all four combinations for all 13 witnesses; matches the parent's independent 3.14 --config run line for line",
+      "untested": [
+        "basic preset (silences broad call-shape and assignment validation; several witnesses would go quiet rather than behave differently)",
+        "Pyright-config-migration route (parent-owned, harness-pyrefly-priority/)"
+      ]
+    },
+    "totals": {
+      "families_assigned": 8,
+      "families_resolved": 0,
+      "families_remaining": 8,
+      "bug_families": 6,
+      "families_with_design_or_intentional_divergence": 2,
+      "note": "property1 contributes one design divergence and one intentional divergence; the other 7 bug-classified defects live in 6 families (call9/call2 share one family, lambda16 holds two defects)"
+    }
+  },
+  "families": [
+    {
+      "id": "F1",
+      "name": "lambda parameter kinds",
+      "upstream": [
+        "lambda1",
+        "lambda2",
+        "lambda4"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P1",
+      "prior_confidence": "clear-cut (Nov-24 catalog priority #1)",
+      "root_cause": "The lambda callable is assembled from parameters.iter_non_variadic_params(), which flattens positional-only, positional-or-keyword and keyword-only parameters into one positional list, then appends vararg and kwarg. Keyword-only kind is lost and keyword-only parameters are hoisted ahead of *args.",
+      "witnesses": [
+        {
+          "id": "lambda-keyword-only-after-varargs",
+          "current_errors": [
+            "L2:9 bad-keyword-argument: Multiple values for argument `required`"
+          ],
+          "expected": "no error at L2 (valid call); missing keyword-only `required` reported at L3",
+          "direction": "false positive on L2 and false negative on L3"
+        },
+        {
+          "id": "positional-lambda-keyword-only-callable",
+          "current_errors": [],
+          "expected": "reject the assignment; all three references reject",
+          "direction": "false negative"
+        },
+        {
+          "id": "callback-variadic-keyword-only-context",
+          "current_errors": [
+            "L6:15 bad-assignment: `(value: Unknown, *args: Unknown) -> Unknown` is not assignable to `Callback`",
+            "L6:47 assert-type: assert_type(Unknown, int) failed"
+          ],
+          "expected": "accept (Pyright accepts); mypy/ty accept the shape but share the assert_type shortfall",
+          "direction": "false positive"
+        }
+      ],
+      "controls": [
+        "ctl-lambda-def-equivalent.py: the `def` equivalent behaves correctly, so this is lambda-specific",
+        "ctl-lambda-reveal.py: reveal_type shows `(x: Unknown, required: Unknown, *rest: Unknown)` and `lambda *, k: k` -> `(k: Unknown)`",
+        "ctl2-lambda-ctx.py: contextual seeding works for plain positional lambdas (reveals `int`), so the Unknown params in lambda4 are downstream of the shape mismatch, not an independent inference gap"
+      ],
+      "resolves_catalog_open_question": "The catalog asked to keep callback inference separate if the binding fix did not explain it. It does explain it.",
+      "likely_fix_area": "pyrefly/lib/alt/expr.rs:1214-1240 (Expr::Lambda inference) \u2014 carry each parameter's kind and emit posonly / pos-or-kw / *args / kw-only / **kwargs in order",
+      "impact": "False positive on valid calls plus false negatives on invalid ones, for any lambda with a bare `*` or keyword-only parameters. Migration-hostile.",
+      "config_caveats": "none; identical under default and legacy presets, py3.13 and py3.14"
+    },
+    {
+      "id": "F2a",
+      "name": "structural **kwargs expansion rejected",
+      "upstream": [
+        "call9"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P3",
+      "prior_confidence": "almost certain (Nov-24 catalog priority #2, structural half)",
+      "witnesses": [
+        {
+          "id": "structural-kwargs-expansion",
+          "current_errors": [
+            "L13:10 bad-unpacking: Expected argument after ** to be a mapping, got: KeywordSource in function `accept`"
+          ],
+          "expected": "accept; all three references accept and CPython accepts at runtime (** expansion needs only keys()/__getitem__, not a nominal Mapping)",
+          "direction": "false positive"
+        }
+      ],
+      "controls": [
+        "ctl-kwargs-mapping.py: a nominal Mapping subclass and a dict literal are both accepted, so only the structural route is missing"
+      ],
+      "likely_fix_area": "pyrefly/lib/alt/callable.rs ~1991, the `self.unwrap_mapping(&ty)` -> None arm: add a structural fallback looking up `keys` and `__getitem__`",
+      "impact": "Moderate. Hits record/config wrapper objects that implement the mapping protocol without inheriting Mapping.",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F2b",
+      "name": "non-string **kwargs keys bypassed for gradual callables",
+      "upstream": [
+        "call2"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P2",
+      "prior_confidence": "clear-cut (Nov-24 catalog priority #2, gradual half)",
+      "witnesses": [
+        {
+          "id": "non-string-kwargs-key-accepted",
+          "current_errors": [],
+          "expected": "reject: keyword names must be strings even when the callee's argument shape is gradual",
+          "direction": "false negative"
+        }
+      ],
+      "controls": [
+        "ctl-kwargs-nongradual.py: with a concrete callee `def t(**kw: int)` the same expansion IS correctly rejected (\"Expected argument after ** to have `str` keys, got: int\"), so the check exists and is simply not reached"
+      ],
+      "likely_fix_area": "pyrefly/lib/alt/callable.rs:2773, the `Params::Ellipsis | Params::Materialization` arm \u2014 it infers each argument but runs no key validation on CallArg::Star or on **-keywords",
+      "impact": "Low-moderate, but the fix is narrow and cheap.",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F3",
+      "name": "__iter__ = None does not disable iteration",
+      "upstream": [
+        "forLoop3"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P3",
+      "prior_confidence": "clear-cut (Nov-24 catalog priority #3)",
+      "witnesses": [
+        {
+          "id": "disabled-iter-fallback",
+          "current_errors": [],
+          "expected": "reject the `__iter__ = None` branch, accept the inherited-__getitem__ control branch; Pyright rejects only the former",
+          "direction": "false negative"
+        }
+      ],
+      "controls": [
+        "ctl-iter-none.py: `__iter__ = None` with no __getitem__ IS correctly not-iterable; reveal_type(x.__iter__) on the witness class gives `Unknown | None`; `iter(x)` is accepted too, so the hole is not specific to `for` statements"
+      ],
+      "likely_fix_area": "pyrefly/lib/alt/solve.rs, fn iterate, final `_ =>` arm (~L1268-1290): `unwrap_iterable(iterable).or_else(|| call __getitem__)` cannot distinguish an explicitly None-valued __iter__ from an absent one. Suppress the __getitem__ fallback when __iter__ is present and is None.",
+      "impact": "Soundness hole on a Python data-model rule; the idiom is a deliberate opt-out so frequency is low-moderate.",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F4a",
+      "name": "property class-side access type",
+      "upstream": [
+        "property1"
+      ],
+      "status": "remaining",
+      "classification": "design divergence",
+      "priority": "P4",
+      "prior_confidence": "clear-cut contract in the consolidated Nov-24 catalog (artifact 1149147580996191), bundled with F4b; references split on the representation",
+      "witnesses": [
+        {
+          "id": "property-descriptor-class-access",
+          "current_errors": [
+            "L6:15 bad-assignment: `(self: C) -> int` is not assignable to `property`"
+          ],
+          "expected": "Pyright and ty model C.value as the `property` object; mypy agrees with Pyrefly",
+          "direction": "divergence, not a defect claim"
+        }
+      ],
+      "controls": [
+        "ctl-property.py: reveal_type(C.value) -> `(self: C) -> int`"
+      ],
+      "likely_fix_area": "representation of the property descriptor on the class object (alt/class/class_field.rs); wide blast radius",
+      "recommendation": "no change \u2014 references split 2-2 including Pyrefly, and the parity win is cosmetic",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F4b",
+      "name": "deletion of a read-only property is permitted",
+      "upstream": [
+        "property1"
+      ],
+      "status": "remaining",
+      "classification": "intentional divergence",
+      "priority": "P4",
+      "prior_confidence": "clear-cut contract in the consolidated Nov-24 catalog (artifact 1149147580996191), which bundles class-side typing and read-only deletion into one property family; code reading reclassifies the deletion half as intentional",
+      "witnesses": [
+        {
+          "id": "property-no-deleter",
+          "current_errors": [],
+          "expected": "Pyright rejects `del x.value` on a property with no deleter",
+          "direction": "permissive by design"
+        }
+      ],
+      "evidence_for_intent": "pyrefly/lib/alt/class/class_field.rs:6695-6699 places ClassAttribute::Property(..) in an arm commented \"Allow deleting most attributes for now, for compatibility with mypy.\"",
+      "controls": [
+        "ctl-property.py: the SET side IS enforced (`read-only: Attribute 'value' of class 'C' is a read-only property and cannot be set`), and a property WITH a deleter accepts `del`. Only the delete side is permissive."
+      ],
+      "likely_fix_area": "pyrefly/lib/alt/class/class_field.rs:6695 (check_class_attr_delete); the plumbing already exists via check_attr_delete and the ClassAttribute::ReadOnly arm that emits `Cannot delete field`",
+      "recommendation": "treat as a policy call with a mypy-compatibility cost, not a bug fix; the \"for now\" wording suggests it is revisitable",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F5",
+      "name": "collections.namedtuple rename=True ignored for duplicate names",
+      "upstream": [
+        "namedTupleReplace3"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P1",
+      "prior_confidence": "clear-cut (consolidated Nov-24 catalog, artifact 1149147580996191: \"collections.namedtuple(..., rename=True) does not synthesize the renamed fields\", noted \"Pyright 1.1.414 disagrees\")",
+      "witnesses": [
+        {
+          "id": "namedtuple-rename",
+          "current_errors": [
+            "L3:29 bad-class-definition: Duplicate field `x`",
+            "L4:16 unexpected-keyword: Unexpected keyword argument `_1` in function `Point.__new__`",
+            "L5:12 unexpected-keyword: Unexpected keyword argument `_1` in function `Point._replace`"
+          ],
+          "expected": "no errors; CPython renames the second `x` to `_1`",
+          "direction": "false positive at the definition, cascading to one false positive per use of the renamed field"
+        },
+        {
+          "id": "namedtuple-rename-typed-controls",
+          "role": "control, not independent evidence",
+          "note": "trunk's rejection of `p._replace(_2=3)` is correct in outcome but reached for the wrong reason \u2014 it rejects every underscore field"
+        }
+      ],
+      "controls": [
+        "ctl2-namedtuple-rename.py: rename=True is PARTLY implemented. namedtuple(\"Kw\", [\"x\",\"def\"], rename=True) is handled fully correctly (field `_1` exists, Kw(x=1) reports missing `_1`, extra=3 is rejected), while namedtuple(\"Dup2\", \"x x\", rename=True) still errors Duplicate field `x`. Both no-rename controls behave correctly."
+      ],
+      "likely_fix_area": "pyrefly/lib/binding/class.rs, fn insert_synthesized_fields (~L1066-1106). IllegalIdentifierHandling::Rename is consulted for the invalid-identifier case and the NamedTuple leading-underscore case, but the duplicate check at ~L1098 errors and `continue`s unconditionally. Rename to `_{idx}` there when handling is Rename; `idx` is already in scope.",
+      "impact": "Cascading false positives on valid code; the fix is a few lines inside an already-correct code path.",
+      "config_caveats": "witness recorded at python-version 3.13 in the Nov-24 plan; verified identical at 3.14"
+    },
+    {
+      "id": "F6a",
+      "name": "implicit __class__ cell missing in a lambda in a class body",
+      "upstream": [
+        "lambda16"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P2",
+      "prior_confidence": "clear-cut (consolidated Nov-24 catalog, artifact 1149147580996191: \"A lambda in a class body cannot see the implicit __class__ cell\")",
+      "witnesses": [
+        {
+          "id": "lambda-implicit-class-cell",
+          "current_errors": [
+            "L4:30 unknown-name: Could not find name `__class__`",
+            "L6:12 assert-type: assert_type(Unknown, type[C]) failed",
+            "L6:26 missing-argument: Missing argument `self`"
+          ],
+          "expected": "`__class__` resolves to type[C]; C().get_class() binds self",
+          "direction": "false positive"
+        },
+        {
+          "id": "lambda-implicit-class-cell-focus",
+          "current_errors": [
+            "L4:38 unknown-name: Could not find name `__class__`",
+            "L6:12 assert-type: assert_type(Unknown, type[C]) failed"
+          ],
+          "direction": "false positive"
+        }
+      ],
+      "controls": [
+        "ctl-class-cell.py: a `def` method in the same class body resolves `__class__` without complaint"
+      ],
+      "likely_fix_area": "pyrefly/lib/binding/function.rs:576 inserts the implicit __class__ binding only on the function-definition path; bind_lambda in pyrefly/lib/binding/expr.rs:616 has no equivalent. CPython creates the __class__ cell for any function nested in a class body that references __class__ or super(), lambdas included.",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F6b",
+      "name": "a lambda assigned in a class body is not treated as a method",
+      "upstream": [
+        "lambda16"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P2",
+      "prior_confidence": "newly isolated by this triage's controls; no prior catalog entry",
+      "recommendation": "split into its own family \u2014 higher impact than F6a and a separate locus",
+      "witnesses": [
+        {
+          "id": "ctl-class-cell / ctl2-classcell",
+          "current_errors": [
+            "reveal_type(C().lam) -> `(self: Unknown) -> Literal[1]` (unbound; the `def` sibling reveals `() -> int`)",
+            "C().lam() -> missing-argument: Missing argument `self`",
+            "`sup = lambda self: super()` in a class body -> invalid-super-call: `super` call with no arguments is valid only inside a method"
+          ],
+          "expected": "a lambda is an ordinary function object and therefore a descriptor; C().lam() is valid and self binds",
+          "direction": "false positive on valid code"
+        }
+      ],
+      "likely_fix_area": "whatever classifies a class-body assignment as a bound method (pyrefly/lib/alt/class/class_field.rs) must treat a lambda value the same as a `def`",
+      "impact": "False positive on valid, reasonably common code (lambdas as default handlers or stub methods); also the reason the lambda16 witness carries a missing-argument error on top of the __class__ error.",
+      "config_caveats": "none"
+    },
+    {
+      "id": "F7",
+      "name": "concrete tuple ordering rejected on distinct element types",
+      "upstream": [
+        "tupleComparisonResults1"
+      ],
+      "status": "remaining",
+      "classification": "bug",
+      "priority": "P3",
+      "prior_confidence": "clear-cut (consolidated Nov-24 catalog, artifact 1149147580996191: \"Ordering comparisons between concrete tuples of literal ints are rejected\")",
+      "witnesses": [
+        {
+          "id": "concrete-tuple-ordering",
+          "current_errors": [
+            "L4:12 unsupported-operation: `<` is not supported between `tuple[Literal[1]]` and `tuple[Literal[2]]` / Argument `tuple[Literal[2]]` is not assignable to parameter `value` with type `tuple[Literal[1], ...]` in function `tuple.__lt__`"
+          ],
+          "expected": "accept; the runtime comparison is valid and Pyright special-cases tuple comparison",
+          "direction": "false positive"
+        }
+      ],
+      "controls": [
+        "ctl-tuple-order.py: tuple[int]<tuple[int] ok; tuple[int]<tuple[float] ok; tuple[int,int]<tuple[int,int,int] ok; tuple[int]<tuple[str] errors (agrees with Pyright); only the non-assignable-but-comparable element case misfires",
+        "ctl2-tuple-narrow.py: tuple[E]<tuple[E] (enum) ok; NOT annotation-only \u2014 `if a == 1 and b == 2: return (a,) < (b,)` produces the same false positive because a and b narrow to Literal[1]/Literal[2]"
+      ],
+      "likely_fix_area": "binary-operator dispatch has no tuple-aware comparison path; it defers to typeshed's `tuple.__lt__(self, value: tuple[_T_co, ...])`, which with a concrete self demands the right operand's elements be assignable to the left's. Add an element-wise (or element-join) tuple comparison path.",
+      "impact": "Narrow in shape but reachable from ordinary code through narrowing, so above what the minimized witness suggests.",
+      "config_caveats": "none"
+    }
+  ],
+  "caveats": [
+    "F5, F6a and F7 ARE present in the consolidated Nov-24 catalog (artifact 1149147580996191), each labelled clear-cut; they were absent only from the narrower nov24/catalog.md copy on this worker, which carries seven families. What remains genuinely unrecovered is their raw mypy 2.4.1 / ty 0.0.107 outputs. F6b (class-body lambda not bound as a method) is new to this triage and has no catalog entry.",
+    "No upstream sample corpus was executed. The pinned Pyright sources were read only, to identify witnesses; every result reported comes from minimized checker-only files.",
+    "Existing-issue lookup was not performed (optional in scope, and it needs GitHub).",
+    "Fix loci are reading-based hypotheses about where a fix would go. Nothing was patched and no fix was verified."
+  ]
+}

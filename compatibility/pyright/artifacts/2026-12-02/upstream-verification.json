@@ -1,0 +1,16 @@
+{
+  "unique_invocation_ids": true,
+  "original_validation_identity_joins": true,
+  "virtual_dependency_hashes_verified": true,
+  "supplemental_virtual_replay_same_configs_roots_diagnostics": true,
+  "preserved_basedpyright_failure": {
+    "test": "TypePrinter1",
+    "capture_disabled_control_failed_tests": 1,
+    "diagnostic": "module-qualified reveal-type expected-text mismatch",
+    "assertions_changed": false
+  },
+  "scratch_clone_changes": {
+    "pyright": "packages/pyright-internal/src/tests/testUtils.ts | 28 +++++++++++++++++++++---\n 1 file changed, 25 insertions(+), 3 deletions(-)",
+    "basedpyright": "packages/pyright-internal/src/tests/testUtils.ts | 40 +++++++++++++++++++++---\n 1 file changed, 36 insertions(+), 4 deletions(-)"
+  }
+}

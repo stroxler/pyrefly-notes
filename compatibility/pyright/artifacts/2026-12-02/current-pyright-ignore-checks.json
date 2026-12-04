@@ -1,0 +1,49 @@
+[
+  {
+    "id": "multiline-type-ignore-placement",
+    "files": [
+      {
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "qualified-pyright-ignore-migration",
+    "files": [
+      {
+        "errors": [
+          {
+            "message": "Type \"Literal[1]\" is not assignable to return type \"str\"\n\u00a0\u00a0\"Literal[1]\" is not assignable to \"str\"",
+            "rule": "reportReturnType",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 11
+              },
+              "end": {
+                "line": 1,
+                "character": 12
+              }
+            }
+          },
+          {
+            "message": "Unnecessary \"# pyright: ignore\" rule: \"reportAssignmentType\"",
+            "rule": "reportUnnecessaryTypeIgnoreComment",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 32
+              },
+              "end": {
+                "line": 1,
+                "character": 52
+              }
+            }
+          }
+        ],
+        "warnings": []
+      }
+    ]
+  }
+]
