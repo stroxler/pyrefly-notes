@@ -1,102 +1,49 @@
-# Pyright-family fixes and decisions
+# Pyright sweep: fixes and remaining issues
 
-**Read this page for the work queue.** The [dated audit](report-2026-12-02.md)
-and its artifacts are supporting evidence, not a checklist you need to consume.
-All unstarted findings below were reproduced at the audit's pinned build; they
-are not claims about a later release. Existing issue status has not been checked.
+This is the short outcome of the Pyright and basedpyright test sweep. The
+[dated report](report-2026-12-02.md) preserves the original analysis and links to the
+replay data and controls.
 
-## Initial fix batch
+## Fixed upstream
 
-| Bug | Required outcome | Status |
-|---|---|---|
-| [Lambda parameter kinds](corpus/repros/lambda-keyword-only-after-varargs/repro.py) | Preserve positional-only and keyword-only kinds and parameter order; accept valid keyword-only calls and reject invalid calls/assignments. | Published for review; CI complete |
-| [Namedtuple duplicate-field renaming](corpus/repros/namedtuple-rename/repro.py) | With `rename=True`, synthesize the duplicate's `_N` field consistently in construction and `_replace`; keep duplicate rejection without renaming. | Published for review; CI complete |
+- [Preserve positional-only and keyword-only lambda parameters](https://github.com/pyrefly-org/pyrefly/commit/055dc1f1c9c336ff7de8c08d88c7e0176bd5d07a)
+- [Rename duplicate `namedtuple` fields with `rename=True`](https://github.com/pyrefly-org/pyrefly/commit/37f64ebfdec3b1d60e3391f3c965201ccafc25e1)
+- [Skip signature annotation checks under `@no_type_check`](https://github.com/pyrefly-org/pyrefly/commit/332549d900648a00c3dde017d19f9846e9f13a2a)
+- [Validate unpacked arguments to gradual callables](https://github.com/pyrefly-org/pyrefly/commit/9c06fb0ae2befbb12f70932904ad6d715dd8566e)
+- [Respect `__iter__ = None` instead of falling back to indexing](https://github.com/pyrefly-org/pyrefly/commit/bce6f1d1bd820fc0f4d8be00102f56ef12c2381f)
+- Handle two-argument `super` with [bounded TypeVars](https://github.com/pyrefly-org/pyrefly/commit/d47c8734d4597d63b824ae31437b21b71a6f0d13) and [preserve receiver identity](https://github.com/pyrefly-org/pyrefly/commit/0a99ee9a3b1fab09546a9da62b5c2bcd8ccdfb33).
+- [Honor multiline ignores within a diagnostic's own range](https://github.com/pyrefly-org/pyrefly/commit/9650843c9685fe60cb4aeaaa11329e632cb99129)
+- Track constructor initialization through [class-local helper chains](https://github.com/pyrefly-org/pyrefly/commit/7ddd649d0155714e54f1d069943c99ec37e421d7) and [called local functions](https://github.com/pyrefly-org/pyrefly/commit/c1978ff9de4741514c629a6cbf2468215f9cd30b), without [crediting nested definitions alone](https://github.com/pyrefly-org/pyrefly/commit/762a30d7b1d1d543b15a7ba849d89dfef604d162).
+- [Accept structural `keys()` / `__getitem__` objects in `**` unpacking](https://github.com/pyrefly-org/pyrefly/commit/f7b9e985048a0bec25c6ec274dc02b9f47aa7003)
+- [Capture `__class__` in class-body lambdas](https://github.com/pyrefly-org/pyrefly/commit/29f4614063df5ec87a8f0fa0f5bcb55d50ed9aab)
+- [Bind class-body lambdas as methods on instance access](https://github.com/pyrefly-org/pyrefly/commit/565e2642837039133b33607ce5b5dbd890d2b120)
+- [Accept fixed-length tuple ordering when comparability is provable](https://github.com/pyrefly-org/pyrefly/commit/377d572849ed91cf6db7cf40e33aae42fdc2d109)
+- [Keep literal context for dict comprehensions passed to `dict.update`](https://github.com/pyrefly-org/pyrefly/commit/f9b4abe60c30e5b828cf415bead6008e77a11a07)
 
-Both changes are implemented and independently reviewed, with a passing regression-test
-commit before each implementation commit. The combined fixes pass 567 related
-callable/contextual/namedtuple tests and 728 type/configuration tests. Before/after
-checks on 27 historical witnesses show only the intended changes in these two families.
-At the initial-batch update, both fixes were published for review and CI had
-completed with no failed checks and non-blocking warnings; neither was merged.
-The lambda diagnostic differential
-contains seven signature-display replacements and eight removed unknown-type
-errors, with no newly diagnosed errors after discounting the message replacements.
-Public fixing-commit links can be added when the changes reach upstream.
+**Fixes not yet upstream:** reordered generic constructor specialization and the
+tuple stress-test timeout caused by repeated expansion of nested type aliases.
 
-## Localized pass — 2026-12-03
+## Remaining issues
 
-| Candidate | Outcome | State |
-|---|---|---|
-| `@no_type_check` annotations | Ignore signature annotations, including generic bounds/defaults, while still checking evaluated argument defaults. | Implemented and independently reviewed; published for review |
-| Gradual-callable unpacking | Validate iterable/mapping shape and string keyword names without expanding argument-lint policy for `Any` calls. | Local verification and review complete; final CI running |
-| `__iter__ = None` | Honor real class/metaclass slots, not instance-only attributes; preserve ordinary sequence fallback. | Local verification and review complete; final CI running |
-| Bounded explicit `super` | Preserve the second argument's class, `Self`, or TypeVar identity in member/factory binding. | Local verification and review complete; final CI running |
-| Multiline ignores | Honor comments on any line inside the diagnostic's own range. Do not widen diagnostics to force parity. | Local verification and review complete; final CI running |
+### Quoted `TypeForm[T]` call arguments
 
-Each behavior change has a passing test slice before its fix. The combined
-stack passes 12,495 optimized tests, and the 27 historical witnesses replay with
-exactly four intended changes. Final CI is still running; this is not a claim
-that all fixes are merged or that the whole upstream suite is compatible.
-Fixing-commit links will be recorded when the changes reach upstream. The
-migration skill/checklist and real-project pilots remain deferred.
+**Highest-priority bug to file.** Given `def identity[T](value: TypeForm[T]) -> TypeForm[T]`,
+`identity("int | str")` should infer `TypeForm[int | str]`, just like
+`identity(int | str)`. The sweep rejected the valid quoted call and lost its type
+argument. Quoted expressions already work with a direct `TypeForm` annotation;
+the gap is in function arguments. A fix should interpret the string in the
+caller's scope when the parameter supplies `TypeForm` context, while still
+rejecting invalid strings and leaving ordinary string arguments alone.
+[Repro and invalid control](corpus/repros/quoted-typeform-pep747/repro.py).
 
-### Migration remedies for retained gaps
+### Lower-priority leads
 
-- **Implicit quoted recursive aliases:** the recognition gap remains. Adding
-  canonical `TypeAlias` to an intentional alias preserves the RHS and is the
-  verified mechanical remedy; do not automatically replace it with a `type`
-  statement, which changes its runtime representation.
-- **Closing-line ignores below a dict display:** Pyrefly and mypy report narrow
-  per-entry diagnostics; Pyright and ty can report a whole-display diagnostic.
-  A closing-brace comment may therefore be outside Pyrefly's error ranges. This
-  is a granularity boundary, separate from the repaired own-range attachment bug.
-  Port the intended suppression only after reviewing the individual errors.
+- **[Chained assignment context](corpus/repros/chained-assignment-context/repro.py):** an annotated target can provide context to a single assignment, but the same nested list literal loses that context in a chain. Reference checkers differ on how much context should carry over to the other target.
+- **[TypedDict tag identity narrowing](corpus/repros/typeddict-literal-identity-narrowing/repro.py):** `==` narrows the integer-literal tag; `is` does not. The lead is positive-branch precision, not excluding a variant after a failed identity comparison.
+- **Unreachable-code coverage:** basedpyright also reports some narrowing-dead branches and exhausted `match` cases. Pyrefly's config-inactive hints are a different policy; mapping them wholesale would also affect cases like `TYPE_CHECKING` blocks.
 
-## Constructor initialization follow-up — 2026-12-03
+### Migration and support boundaries
 
-Implemented and independently reviewed in five focused test/plumbing/fix slices.
-Ordinary class-local synchronous helpers are followed through top-level receiver calls,
-with a visited set rather than a depth limit. Nested function definitions do not
-count as initialization; eager class bodies and the existing `Final` policy are
-preserved. Direct constructor writes and deletions retain their control-flow checks.
-The stack passes 12,406 optimized tests. Review CI is pending; no merge is claimed.
-
-## Larger or deferred bugs
-
-- **Literal context in `dict.update` comprehensions.**
-- **Reordered specialization of the current generic class's constructor.**
-- **Quoted `TypeForm` call arguments.**
-- **Structural `keys`/`__getitem__` keyword expansion.**
-- **Class-body lambdas:** implicit `__class__` and instance-method binding are
-  distinct witnesses; do not assume one repair fixes both.
-- **Concrete tuple ordering:** preserve comparable literal cases. The separate
-  tuple stress-test timeout remains an investigation, not a diagnosed regression.
-
-Also retain narrower leads for chained-assignment context, positive TypedDict
-literal-tag identity narrowing, unreachable-branch/exhausted-match coverage, and
-`__new__` coverage in unsafe multiple inheritance. These should not expand the
-initial fix stack.
-
-## Known divergences and decisions to document
-
-These are **not automatically bug-fix requirements**:
-
-- **Properties:** class-side getter-vs-descriptor representation needs a support
-  decision; permissive property deletion is explicitly mypy-aligned in current code.
-- **Foreign ignore codes:** enabled `# pyright: ignore[...]` currently acts more
-  broadly than Pyright's rule-specific suppression. Choose and document the contract.
-- **Migration ignore bridge:** manual enabling is already documented; offering it
-  from `init` is an adoption/automation decision.
-- **Policy checks:** same-type redeclaration is hygiene vs type-conflict checking;
-  configuration-inactive code is hinted rather than errored. Do not indiscriminately
-  map `inactive-code` to `reportUnreachable`, including `TYPE_CHECKING` blocks.
-- **Precision limits:** negative mapping-pattern narrowing and call-site return
-  inference for plain untyped functions are separate support/performance decisions.
-
-## Issue policy
-
-Fix the selected small bugs directly. File substantial deferred bugs individually
-when they need an owner or longer-term tracking, with one minimized repro and the
-expected/actual behavior, after checking for duplicates. Use discussion issues for
-unresolved support decisions; do not label an intentional divergence a defect.
-The audit and structured findings hold the detailed evidence for each item.
+- **Quoted recursive aliases:** use explicit `TypeAlias` and keep the right-hand side. An automatic rewrite to `type` would change runtime representation. See the [migration guide](https://github.com/pyrefly-org/pyrefly/blob/aa47adf940a12c69b7109e211929501c44424f80/website/docs/migrate/pyright/source-rewrites.mdx).
+- **Ignore comments:** enabling `# pyright: ignore` is a manual migration step, and Pyrefly does not match its rule list the way Pyright does. A closing-brace ignore can also miss Pyrefly's per-entry dict diagnostics even after multiline attachment is fixed.
+- **Other differences:** class-side property access and deletion, same-type redeclaration, negative mapping-pattern narrowing, and return inference for untyped functions are support or policy decisions. The tuple-ordering fix is for operators; it does not change direct `.__lt__` signatures or cover the non-`bool` comparison in the stress case.

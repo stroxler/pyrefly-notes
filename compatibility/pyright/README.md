@@ -1,8 +1,9 @@
 # Pyright-family compatibility audit
 
 This directory records Pyright and basedpyright questions relevant to migration to
-Pyrefly. Start with the short [fixes and decisions](BUGS.md) worklist. The dated
-[2026-12-02 report](report-2026-12-02.md) holds the deeper analysis.
+Pyrefly. Start with [fixes and remaining issues](BUGS.md) for the outcomes and
+public fixing commits. The dated [2026-12-02 report](report-2026-12-02.md)
+holds the original analysis.
 
 The audit has two layers: a systematic capture and soft replay of upstream Python
 analysis roots, and a smaller set of deeply reviewed witnesses. Neither diagnostic
