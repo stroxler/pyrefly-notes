@@ -232,7 +232,11 @@ def main():
         if args.baseline:
             expected = case["baseline"]
             if expected == 13:
-                diagnostic = "Temporal properties were violated"
+                # Newer TLC names the violated property; accept either wording.
+                diagnostics = (
+                    "Temporal properties were violated",
+                    "Temporal property Liveness was violated",
+                )
             elif expected == 12:
                 invariant = case.get(
                     "baseline_invariant",
@@ -240,10 +244,12 @@ def main():
                     if case.get("reject")
                     else "CommittedSccMatchesTruth",
                 )
-                diagnostic = f"Invariant {invariant} is violated"
+                diagnostics = (f"Invariant {invariant} is violated",)
             else:
-                diagnostic = "Model checking completed. No error has been found."
-            ok = code == expected and diagnostic in text
+                diagnostics = (
+                    "Model checking completed. No error has been found.",
+                )
+            ok = code == expected and any(d in text for d in diagnostics)
         elif case.get("reject"):
             ok = (
                 code == 10
