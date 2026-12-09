@@ -18,6 +18,12 @@ Executable models, assumptions, audits, and reproduction instructions live under
 [`formal-specs/`](formal-specs/). The first collection covers
 [Pyrefly SCC solving](formal-specs/pyrefly-scc/).
 
+## Compatibility audits
+
+Dated [compatibility reports and reproduction kits](compatibility/) live beside
+pinned corpora and result snapshots. The first audit covers
+[Pyright and basedpyright](compatibility/pyright/).
+
 ## Archived projects
 
 The existing project docs, design notes, and reproductions are archived under

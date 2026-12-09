@@ -1,0 +1,6 @@
+legacy-generator-send-type = true
+infer-with-first-use = false
+
+[errors]
+variance-mismatch = "warn"
+not-required-key-access = "error"

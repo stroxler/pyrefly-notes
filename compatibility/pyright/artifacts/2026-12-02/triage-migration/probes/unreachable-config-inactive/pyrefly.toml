@@ -1,0 +1,10 @@
+python-platform = "linux"
+python-version = "3.14.0"
+legacy-generator-send-type = true
+infer-with-first-use = false
+
+[errors]
+unreachable-except-clause = "error"
+unreachable = "error"
+unreachable-match-case = "error"
+variance-mismatch = "warn"

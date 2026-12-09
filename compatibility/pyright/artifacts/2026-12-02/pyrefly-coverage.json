@@ -1,0 +1,119 @@
+{
+  "pyright": {
+    "attempted": 1587,
+    "statuses": {
+      "completed": 1586,
+      "timeout": 1
+    },
+    "noncompletions": [
+      {
+        "id": "pyright:3f32e829f4f90e644c027ef4",
+        "test_name": "TupleComparisonResults6",
+        "status": "timeout",
+        "argv": [
+          "{AUDIT_WORKSPACE}/pyrefly",
+          "check",
+          "--config",
+          "{AUDIT_WORKSPACE}/harness-pyrefly-full/pyright/pyright-3f32e829f4f90e644c027ef4/pyrefly.toml",
+          "--threads",
+          "1",
+          "--skip-interpreter-query",
+          "--disable-search-path-heuristics",
+          "--summary=none",
+          "--color=never",
+          "--min-severity=info",
+          "--relative-to=",
+          "--typeshed-path",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/typeshed-fallback",
+          "-o",
+          "json:-",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_hierarchy_64.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_hierarchy_128.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_hierarchy_256.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_literal_union.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_bool_union.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_mixed_union.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_mixed_union_consumer.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_unsupported_union.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_narrow_argument_union.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_nested_tuple.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_nested_list.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_repeated_nested_types.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_recursive_container.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_recursive_nonbool.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_recursive_bad_consumer.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_long_alias_chain.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_cyclic_source.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_alias_lt.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_alias_le.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_alias_gt.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_alias_ge.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_custom_bool.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_custom_str.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_growing_two_parameters.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_literal_boolean_result.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_large_variadic_suffix.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_large_variadic_custom.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_large_variadic_nonbool.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_one_sided_variadic.py",
+          "{PYRIGHT_SOURCE}/packages/pyright-internal/src/tests/samples/tupleComparisonResource_deep_nonbool.py"
+        ]
+      }
+    ]
+  },
+  "basedpyright": {
+    "attempted": 1434,
+    "statuses": {
+      "completed": 1432,
+      "unstructured-output": 2
+    },
+    "noncompletions": [
+      {
+        "id": "basedpyright:0760b3dda93daf4b00b86e2a",
+        "test_name": "non-python cell",
+        "status": "unstructured-output",
+        "argv": [
+          "{AUDIT_WORKSPACE}/pyrefly",
+          "check",
+          "--config",
+          "{AUDIT_WORKSPACE}/harness-pyrefly-full/basedpyright/basedpyright-0760b3dda93daf4b00b86e2a/pyrefly.toml",
+          "--threads",
+          "1",
+          "--skip-interpreter-query",
+          "--disable-search-path-heuristics",
+          "--summary=none",
+          "--color=never",
+          "--min-severity=info",
+          "--relative-to=",
+          "--typeshed-path",
+          "{BASEDPYRIGHT_SOURCE}/packages/pyright-internal/typeshed-fallback",
+          "-o",
+          "json:-"
+        ]
+      },
+      {
+        "id": "basedpyright:0202a57ffdfa99839de6e53e",
+        "test_name": "invalid notebook file",
+        "status": "unstructured-output",
+        "argv": [
+          "{AUDIT_WORKSPACE}/pyrefly",
+          "check",
+          "--config",
+          "{AUDIT_WORKSPACE}/harness-pyrefly-full/basedpyright/basedpyright-0202a57ffdfa99839de6e53e/pyrefly.toml",
+          "--threads",
+          "1",
+          "--skip-interpreter-query",
+          "--disable-search-path-heuristics",
+          "--summary=none",
+          "--color=never",
+          "--min-severity=info",
+          "--relative-to=",
+          "--typeshed-path",
+          "{BASEDPYRIGHT_SOURCE}/packages/pyright-internal/typeshed-fallback",
+          "-o",
+          "json:-"
+        ]
+      }
+    ]
+  }
+}

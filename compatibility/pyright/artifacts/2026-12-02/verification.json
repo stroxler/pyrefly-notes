@@ -1,0 +1,11 @@
+{
+  "public_files": 185,
+  "internal_metadata_scan_flags": 0,
+  "broken_local_links": 0,
+  "canonical_default_structured": 27,
+  "canonical_original_diagnostic_mismatches": 0,
+  "canonical_migrated_structured": 27,
+  "priority_soft_replay_structured": 55,
+  "platform": "Linux",
+  "independent_review": "Substance reviewed independently; reported publication metadata blockers removed."
+}

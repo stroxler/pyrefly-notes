@@ -1,0 +1,29 @@
+{"id": "bounded-typevar-two-argument-super", "python_version": "3.14", "origin_plan": "repro-plan-mid.json", "refs": ["mypy", "ty"]}
+{"id": "callback-variadic-keyword-only-context", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "chained-assignment-context", "python_version": "3.14", "origin_plan": "repro-plan-mid.json", "refs": ["mypy", "ty"]}
+{"id": "concrete-tuple-ordering", "python_version": "3.14", "origin_plan": "repro-plan-extra.json", "refs": ["mypy", "ty"]}
+{"id": "contextual-dict-comprehension-update", "python_version": "3.14", "origin_plan": "repro-plan-mid.json", "refs": ["mypy", "ty"]}
+{"id": "contextual-untyped-return", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "disabled-iter-fallback", "python_version": "3.14", "origin_plan": "repro-plan-mid.json"}
+{"id": "generic-class-explicit-type-args-reordered", "python_version": "3.12", "origin_plan": "repro-plan-late.json", "refs": ["mypy", "ty"]}
+{"id": "generic-class-explicit-type-args-reordered-clean", "python_version": "3.12", "origin_plan": "repro-plan-followup.json", "refs": ["mypy", "ty"]}
+{"id": "lambda-implicit-class-cell", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "lambda-implicit-class-cell-focus", "python_version": "3.14", "origin_plan": "repro-plan-followup.json", "refs": ["mypy", "ty"]}
+{"id": "lambda-keyword-only-after-varargs", "python_version": "3.14", "origin_plan": "repro-plan-early.json"}
+{"id": "mapping-pattern-singleton-negative-narrowing", "python_version": "3.14", "origin_plan": "repro-plan-late.json", "refs": ["mypy", "ty"]}
+{"id": "multiline-type-ignore-placement", "python_version": "3.14", "origin_plan": "repro-plan-extra.json", "refs": ["mypy", "ty"], "init_config": {"enableTypeIgnoreComments": true}, "compat": []}
+{"id": "namedtuple-rename", "python_version": "3.13", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "namedtuple-rename-typed-controls", "python_version": "3.13", "origin_plan": "repro-plan-followup.json", "refs": ["mypy", "ty"]}
+{"id": "no-type-check-annotation", "python_version": "3.14", "origin_plan": "repro-plan-late.json", "refs": ["mypy", "ty"]}
+{"id": "non-string-kwargs-key-accepted", "python_version": "3.14", "origin_plan": "repro-plan-early.json"}
+{"id": "positional-lambda-keyword-only-callable", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "property-descriptor-class-access", "python_version": "3.14", "origin_plan": "repro-plan-late.json", "refs": ["mypy", "ty"]}
+{"id": "property-no-deleter", "python_version": "3.14", "origin_plan": "repro-plan-late.json"}
+{"id": "qualified-pyright-ignore-migration", "python_version": "3.14", "origin_plan": "repro-plan-extra.json", "init_config": {"enableTypeIgnoreComments": true}, "compat": ["--enabled-ignores=type,pyright,pyrefly"]}
+{"id": "quoted-typeform-pep747", "python_version": "3.14", "origin_plan": "repro-plan-extra.json", "refs": ["mypy", "ty"]}
+{"id": "recursive-quoted-alias-float-control", "python_version": "3.14", "origin_plan": "repro-plan-followup.json", "refs": ["mypy", "ty"]}
+{"id": "recursive-quoted-pep604-alias", "python_version": "3.14", "origin_plan": "repro-plan-mid.json", "refs": ["mypy", "ty"]}
+{"id": "structural-kwargs-expansion", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "typeddict-literal-identity-narrowing", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"]}
+{"id": "typeddict-unchecked-optional-key", "python_version": "3.14", "origin_plan": "repro-plan-early.json", "refs": ["mypy", "ty"], "init_config": {"reportTypedDictNotRequiredAccess": "error"}, "compat": []}
+{"id": "typeddict-unchecked-optional-key-config-mapped", "python_version": "3.14", "origin_plan": "repro-plan-followup.json", "init_config": {"reportTypedDictNotRequiredAccess": "error"}, "compat": ["--error=not-required-key-access"]}

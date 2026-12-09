@@ -1,0 +1,23 @@
+[tool.basedpyright]
+typeCheckingMode = "recommended"
+reportTypedDictNotRequiredAccess = "error"
+reportUnreachable = "error"
+reportUninitializedInstanceVariable = "error"
+reportUnsafeMultipleInheritance = "error"
+reportRedeclaration = "error"
+
+[tool.pyrefly]
+python-platform = "all"
+preset = "all"
+infer-with-first-use = false
+
+[tool.pyrefly.errors]
+redefinition = "error"
+unsafe-multiple-inheritance = "error"
+unreachable = "error"
+implicitly-defined-attribute = "error"
+not-required-key-access = "error"
+unreachable-match-case = "error"
+unreachable-except-clause = "error"
+variance-mismatch = "warn"
+uninitialized-instance-variable = "error"
