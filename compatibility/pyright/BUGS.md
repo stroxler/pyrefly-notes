@@ -19,9 +19,10 @@ replay data and controls.
 - [Bind class-body lambdas as methods on instance access](https://github.com/pyrefly-org/pyrefly/commit/565e2642837039133b33607ce5b5dbd890d2b120)
 - [Accept fixed-length tuple ordering when comparability is provable](https://github.com/pyrefly-org/pyrefly/commit/377d572849ed91cf6db7cf40e33aae42fdc2d109)
 - [Keep literal context for dict comprehensions passed to `dict.update`](https://github.com/pyrefly-org/pyrefly/commit/f9b4abe60c30e5b828cf415bead6008e77a11a07)
+- [Respect reordered type arguments in generic constructors](https://github.com/pyrefly-org/pyrefly/commit/b83b6d2551111181d4e85068b4fcdbd7d06a1720)
 
-**Fixes not yet upstream:** reordered generic constructor specialization and the
-tuple stress-test timeout caused by repeated expansion of nested type aliases.
+**Fix awaiting merge:** bound repeated type-alias expansion in the tuple
+stress test (stack tip: `D137191099`; no upstream commit yet).
 
 ## Remaining issues
 
