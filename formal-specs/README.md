@@ -8,3 +8,5 @@ snapshot, assumptions, checked scope, and known limitations.
   ordered dependency graphs for entrypoint-dependent breakpoints.
 - [Pyrefly SCC solving](pyrefly-scc/): original TLA+ models, a current-source
   audit, and reproducible coverage/deadlock probes.
+- [Native Veil walkthroughs](veil/): interactive ports of the cycle-breaking,
+  SCC re-entry, and graph-sampling experiments.
